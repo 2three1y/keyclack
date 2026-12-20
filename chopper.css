@@ -1,0 +1,12 @@
+/* Chopper styles. Uses the site's variables from style.css. */
+.chop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.5rem 1rem 1rem;margin:1rem 0}
+.chop-form{margin:.5rem 0}
+.chop-form input[type=text]{width:100%;min-height:44px;font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:.5rem .7rem}
+.chop-form input:focus{outline:4px solid var(--focus);outline-offset:2px}
+.chop .ghost{background:transparent;color:var(--fg)}
+.chop-log{max-height:12rem;overflow:auto;padding-left:1.25rem;margin:.25rem 0;font-size:.92rem;color:var(--muted)}
+.chop-list{list-style:none;padding:0;margin:.25rem 0;display:flex;flex-wrap:wrap;gap:.5rem}
+.chop-list li{display:flex;align-items:center;gap:.25rem;border:1px solid var(--line);border-radius:10px;padding:.2rem .4rem}
+.chop-list li .hint{margin:0}
+/* Visually hidden but read by screen readers */
+.sr-live{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
