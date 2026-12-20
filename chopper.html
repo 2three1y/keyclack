@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>KeyJam: chopper</title>
+<meta name="description" content="KeyJam chopper: record or load audio, chop it into slices, play slices from the keyboard, and drive it all with slash commands. Built to work with VoiceOver.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%82%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="chopper.css">
+</head>
+<body>
+<a class="skip" href="#chop-h">Skip to chopper</a>
+<main>
+  <p><a href="index.html">Back to KeyJam</a></p>
+  <h1>KeyJam chopper</h1>
+  <p class="intro">Record or open audio, cut it into slices, then play slices from the keyboard or type slash commands.</p>
+
+  <section aria-labelledby="chop-h" class="chop">
+    <h2 id="chop-h" tabindex="-1">Chopper</h2>
+
+    <h3 id="chop-src-h">Source audio</h3>
+    <div class="row">
+      <button type="button" id="chop-rec">Start recording</button>
+      <button type="button" id="chop-stop">Stop</button>
+      <button type="button" id="chop-open" class="ghost">Open audio file</button>
+    </div>
+    <input type="file" id="chop-file" class="visually-hidden" accept="audio/*" tabindex="-1" aria-hidden="true">
+    <p id="chop-status" class="status" aria-live="off"></p>
+
+    <div id="chop-live" class="sr-live" aria-live="polite" role="status"></div>
+
+    <h3 id="chop-cmd-h">Command line</h3>
+    <p class="hint">Type a slash command and press Enter. Type slash help for the list. Letter keys A to L play slices when focus is not in this box.</p>
+    <form id="chop-form" class="chop-form" aria-labelledby="chop-cmd-h" autocomplete="off">
+      <label for="chop-cmd">Command</label>
+      <input type="text" id="chop-cmd" name="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="/chop 8" aria-describedby="chop-cmd-hint">
+      <p id="chop-cmd-hint" class="hint">Examples: slash record, slash chop 8, slash map f 3, slash insert 1 --on 5, slash scream.</p>
+      <div class="row"><button type="submit">Run command</button></div>
+    </form>
+    <h3 id="chop-log-h">Command log</h3>
+    <ol id="chop-log" class="chop-log" aria-labelledby="chop-log-h"></ol>
+
+    <h3 id="chop-slices-h">Slices</h3>
+    <p id="chop-count" class="hint"></p>
+    <ul id="chop-slices" class="chop-list" aria-labelledby="chop-slices-h"></ul>
+    <p class="hint">Slash chop N cuts equal slices. Slash slice finds hits by energy.</p>
+
+    <h3 id="chop-grid-h">Sequencer grid</h3>
+    <div class="row">
+      <button type="button" id="chop-play">Play grid</button>
+    </div>
+    <p id="chop-grid-count" class="hint"></p>
+    <ul id="chop-grid" class="chop-list" aria-labelledby="chop-grid-h"></ul>
+
+    <h3 id="chop-fx-h">Sound effects</h3>
+    <div class="row">
+      <button type="button" id="chop-scream">Scream</button>
+      <button type="button" id="chop-glitch">Glitch</button>
+      <button type="button" id="chop-tapestop">Tape stop</button>
+      <button type="button" id="chop-help" class="ghost">Help</button>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><a href="https://2three1y.github.io/">Made by Chaotic Carter</a>.</p>
+</footer>
+<script src="chopper.js"></script>
+</body>
+</html>
