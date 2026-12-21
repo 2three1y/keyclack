@@ -1,4 +1,4 @@
-/* KeyJam Beat Studio: the center of all musical chaos.
+/* Keyclack Studio Beat Studio: the center of all musical chaos.
    Step sequencer with patterns A and B, hat rolls, sliding 808, scale-locked lead,
    swing, transition FX, presets, WAV export and project files.
    Plain JavaScript and the Web Audio API. No libraries, no samples, no requests. */
@@ -372,6 +372,12 @@ var PRESETS={
   digicore:{label:"Digicore 160, D major",bpm:160,swing:0,root:2,scale:"major",lead:"square",switchFx:"stutter",
     A:P("x.........x.....","....x.......x...","x.x.x.x.x.x.x.x.",[[0,5],[4,0,1],[8,3],[12,4,1]],[[0,5],[1,7],[2,9],[4,7],[5,9],[6,11],[8,3],[9,5],[10,7],[12,4],[13,6],[14,8]]),
     B:P("x.....x...x.....","....x.......x.x.","x.x.x.xtx.x.x.r.",[[0,5],[3,7,1],[4,0,1],[8,3],[11,7,1],[12,4,1]],[[0,12],[1,14],[2,16],[3,14],[4,14],[5,16],[6,18],[8,10],[9,12],[10,14],[11,12],[12,11],[13,13],[14,15],[15,13]])},
+  trap:{label:"Trap 140, F minor",bpm:140,swing:0,root:5,scale:"minor",lead:"pluck",switchFx:"stutter",
+    A:P("x.......x.x.....","....x.......x...","xxxxxxxxxxxxxxxx",[[0,0],[3,0,1],[8,0,2],[12,-2,1]],[[0,7],[4,8],[8,10],[12,7]]),
+    B:P("x.......x.x..x..","....x.......x.x.","xxrxxxxxxxxxxtxx",[[0,0],[3,0,1],[8,-2,2],[11,0,1],[14,3,1]],[[0,7],[2,8],[4,10],[6,8],[8,7],[10,10],[12,12],[14,10]])},
+  phonk:{label:"Phonk 130, C minor",bpm:130,swing:0,root:0,scale:"minor",lead:"square",switchFx:"filter",
+    A:P("x...x...x...x...","....x.......x...","..x...x...x...x.",[[0,0,2],[6,0,1],[8,3,2],[14,0,1]],[[0,12,1],[4,10,1],[8,7,2],[12,6,1]]),
+    B:P("x...x.x...x.x...","....x.......x.x.","..x.x.x...x.x.x.",[[0,0,2],[6,0,1],[8,-2,2],[11,0,1],[14,3,1]],[[0,12,1],[2,10,1],[4,12,1],[6,7,1],[8,8,2],[12,10,1],[14,7,1]])},
   jerk:{label:"Jerk 150, F sharp minor",bpm:150,swing:15,root:6,scale:"minor",lead:"saw",switchFx:"filter",
     A:P("x..x..x...x.x...","....x.......x...","..x...x...x...x.",[[0,0],[3,0],[6,2,1],[10,0],[12,-2,1]],[[2,7,1],[6,6,1],[10,4,2],[14,2,1]]),
     B:P("x..x..x...x.x.x.","....x..x....x...","..x.r.x...x.t.x.",[[0,0],[3,7,1],[6,2,1],[10,0],[12,-2,1],[14,0,1]],[[0,9,1],[2,7,1],[4,9,1],[6,6,1],[8,11,2],[10,9,1],[12,7,1],[14,4,1]])}
@@ -572,6 +578,57 @@ function syncLib(keep){
   $("bs-lib-load").disabled=!names.length; $("bs-lib-del").disabled=!names.length;
 }
 
+
+/* ---------- Favorites: save, pin and load beats, patterns and kits ---------- */
+var FAV_KEY="letterorchestra.beatstudio.favorites", SEED_KEY="letterorchestra.beatstudio.seeded.v1";
+var STARTERS=["trap","phonk","digicore"];
+function seedStarters(){
+  try{ if(localStorage.getItem(SEED_KEY)) return; }catch(e){ return; }
+  var f=favs(), now=new Date().toISOString();
+  STARTERS.forEach(function(id){
+    var pr=PRESETS[id], name=pr.label.replace(/,/,"").replace(/ sharp/,"#");
+    if(f[name]) return;
+    var st=sanitize({name:name,bpm:pr.bpm,swing:pr.swing,root:pr.root,scale:pr.scale,lead:pr.lead,switchFx:pr.switchFx,patterns:{A:pr.A,B:pr.B}});
+    f[name]={saved:now,pinned:id==="trap",starter:true,beat:st};
+  });
+  if(saveFavs(f)){ try{ localStorage.setItem(SEED_KEY,"1"); }catch(e){} }
+}
+function favs(){ try{ return JSON.parse(localStorage.getItem(FAV_KEY)||"{}")||{}; }catch(e){ return {}; } }
+function saveFavs(f){ try{ localStorage.setItem(FAV_KEY,JSON.stringify(f)); return true; }catch(e){ return false; } }
+function favNames(f){ return Object.keys(f).sort(function(a,b){ return (f[b].pinned?1:0)-(f[a].pinned?1:0)||a.localeCompare(b); }); }
+function favStatus(msg){ $("bs-fav-status").textContent=msg; say(msg); }
+function syncFav(keep){
+var sel=$("bs-fav-list"), f=favs(), names=favNames(f); sel.textContent="";
+if(!names.length){ var o=document.createElement("option"); o.value=""; o.textContent="No favorites yet"; sel.appendChild(o); }
+names.forEach(function(n){ var o=document.createElement("option"); o.value=n; o.textContent=(f[n].pinned?"Pinned: ":"")+n; sel.appendChild(o); });
+if(keep&&f[keep]) sel.value=keep;
+var none=!names.length;
+["bs-fav-load","bs-fav-pin","bs-fav-del"].forEach(function(id){ $(id).disabled=none; });
+var cur=sel.value&&f[sel.value]; $("bs-fav-pin").setAttribute("aria-pressed",cur&&f[sel.value].pinned?"true":"false");
+$("bs-fav-pin").textContent=cur&&f[sel.value].pinned?"Unpin favorite":"Pin favorite";
+}
+$("bs-fav-save").addEventListener("click",function(){
+var f=favs(), n=S.name||"Untitled beat", prev=f[n]; 
+f[n]={saved:new Date().toISOString(), pinned:prev?!!prev.pinned:false, beat:JSON.parse(JSON.stringify(S))};
+if(!saveFavs(f)){ favStatus("Could not save favorite in this browser"); return; }
+syncFav(n); favStatus("Saved favorite "+n);
+});
+$("bs-fav-load").addEventListener("click",function(){
+var n=$("bs-fav-list").value, f=favs(); if(!f[n]) return;
+stop(false); S=sanitize(f[n].beat); syncAll(); changed(); favStatus("Loaded favorite "+S.name);
+});
+$("bs-fav-pin").addEventListener("click",function(){
+var n=$("bs-fav-list").value, f=favs(); if(!f[n]) return;
+f[n].pinned=!f[n].pinned; saveFavs(f); syncFav(n);
+favStatus((f[n].pinned?"Pinned ":"Unpinned ")+n);
+});
+$("bs-fav-del").addEventListener("click",function(){
+var n=$("bs-fav-list").value, f=favs(); if(!f[n]) return;
+if(!window.confirm("Remove favorite "+n+"?")) return;
+delete f[n]; saveFavs(f); syncFav(); favStatus("Removed favorite "+n);
+});
+$("bs-fav-list").addEventListener("change",function(){ syncFav(this.value); });
+
 /* ---------- Wiring ---------- */
 buildGrid();
 TRACKS.forEach(function(t){ var box=$("bs-h-"+t.id).parentNode.parentNode; box.id="bs-box-"+t.id; });
@@ -685,7 +742,7 @@ document.addEventListener("keydown",function(e){
   if(saved&&saved.app==="letterorchestra-beatstudio"){ S=sanitize(saved); syncAll(); refreshBars(); }
   else { var pr=PRESETS.dark; S.bpm=pr.bpm; S.swing=pr.swing; S.root=pr.root; S.scale=pr.scale; S.lead=pr.lead; S.switchFx=pr.switchFx;
     S.patterns={A:JSON.parse(JSON.stringify(pr.A)),B:JSON.parse(JSON.stringify(pr.B))}; S.name="Dark 145 C# minor"; syncAll(); refreshBars(); }
-  syncLib();
+  seedStarters(); syncLib(); syncFav();
 })();
 
 window.BeatStudio={state:function(){ return S; },play:play,stop:stop,isPlaying:function(){ return L.on; },exportWav:exportWav,renderSong:renderSong,

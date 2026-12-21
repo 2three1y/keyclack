@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>KeyJam: beat studio</title>
-<meta name="description" content="KeyJam by Chaotic Carter: a beat studio that works with VoiceOver. Drums, hat rolls, sliding 808s, transition FX and WAV export, plus type-a-song letters.">
+<title>Keyclack Studio: beat studio</title>
+<meta name="description" content="Keyclack Studio by Chaotic Carter: a beat studio that works with VoiceOver. Drums, hat rolls, sliding 808s, transition FX and WAV export, plus type-a-song letters.">
 <meta name="theme-color" content="#0d0b12">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://2three1y.github.io/letterorchestra/">
-<meta property="og:site_name" content="KeyJam">
-<meta property="og:title" content="KeyJam: the center of all musical chaos">
+<meta property="og:url" content="https://2three1y.github.io/keyclack/">
+<meta property="og:site_name" content="Keyclack Studio">
+<meta property="og:title" content="Keyclack Studio: the center of all musical chaos">
 <meta property="og:description" content="A beat studio you can use with VoiceOver: drums, hat rolls, sliding 808s, transition FX, WAV export. Plus every letter you type plays a note.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%B9%3C/text%3E%3C/svg%3E">
@@ -19,14 +19,13 @@
 <body>
 <a class="skip" href="#studio-h">Skip to beat studio</a>
 <main>
-  <h1>KeyJam</h1>
+  <h1>Keyclack Studio</h1>
   <p class="intro">The center of all musical chaos. Make a beat in the studio, or type anything and every letter plays a note.</p>
   <nav aria-label="Modes" class="modes">
     <ul>
       <li><a href="#studio-h">Beat studio</a></li>
       <li><a href="#play-h">Letters</a></li>
       <li><a href="#seq-h">Classic sequencer</a></li>
-      <li><a href="#guide-h">Guide</a></li>
     </ul>
   </nav>
 
@@ -51,11 +50,26 @@
     <div class="bs-chips">
       <button type="button" data-preset="dark">Dark 145, C&#9839; minor</button>
       <button type="button" data-preset="digicore">Digicore 160, D major</button>
+      <button type="button" data-preset="trap">Trap 140, F minor</button>
+      <button type="button" data-preset="phonk">Phonk 130, C minor</button>
       <button type="button" data-preset="jerk">Jerk 150, F&#9839; minor</button>
       <button type="button" id="bs-chaos">Chaos melody</button>
     </div>
 
-    <h3 id="bs-grid-h">Pattern A grid (drop 1)</h3>
+    <h3 id="bs-fav-h">Favorites</h3>
+<div class="bs-card">
+<label for="bs-fav-list">Saved favorites (pinned ones are listed first)</label>
+<select id="bs-fav-list"></select>
+<div class="bs-chips">
+<button type="button" id="bs-fav-save">Save current beat as favorite</button>
+<button type="button" id="bs-fav-load">Load favorite</button>
+<button type="button" id="bs-fav-pin" aria-pressed="false">Pin favorite</button>
+<button type="button" id="bs-fav-del" class="bs-ghost">Remove favorite</button>
+</div>
+<p id="bs-fav-status" class="bs-hint" role="status"></p>
+</div>
+
+<h3 id="bs-grid-h">Pattern A grid (drop 1)</h3>
     <p class="bs-hint">Each step is a button. Arrow keys move around, Enter flips a step, Space plays and stops. On a hi-hat step, R changes the roll. On an 808 or lead step, plus and minus change the note and S (808) turns the slide on or off.</p>
     <div id="bs-grid" class="bs-grid"></div>
     <div id="bs-hatbrush-wrap" class="bs-inline">
@@ -159,8 +173,9 @@
     </div>
   </section>
 
-  <section aria-labelledby="song-h">
-    <h2 id="song-h">Song</h2>
+  <details class="secondary">
+    <summary><h2 id="song-h">Song</h2></summary>
+    <div class="secondary-body">
     <label for="song-title">Song title</label>
     <input type="text" id="song-title" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Untitled song">
     <p class="hint" id="song-file-hint">Files save as <span id="song-file-name">Untitled song</span>.</p>
@@ -173,10 +188,12 @@
       <button type="button" id="song-new">New song</button>
     </div>
     <input type="file" id="song-file" class="visually-hidden" accept=".json,application/json" tabindex="-1" aria-hidden="true">
-  </section>
+  </div>
+  </details>
 
-  <section aria-labelledby="play-h">
-    <h2 id="play-h">Play</h2>
+  <details class="secondary">
+    <summary><h2 id="play-h">Play</h2></summary>
+    <div class="secondary-body">
     <label for="text">Your text (each letter plays a sound, each line is a track)</label>
     <textarea id="text" rows="5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
     <div id="preview" class="preview" aria-hidden="true"></div>
@@ -219,10 +236,12 @@
       <button type="button" id="export">Export WAV</button>
       <p id="export-status" class="status"></p>
     </div>
-  </section>
+  </div>
+  </details>
 
-  <section aria-labelledby="seq-h">
-    <h2 id="seq-h">Step sequencer</h2>
+  <details class="secondary">
+    <summary><h2 id="seq-h">Step sequencer</h2></summary>
+    <div class="secondary-body">
     <p class="hint">Each track has 16 steps. Turn a step on and that sound plays on that step. Arrow keys move between steps and tracks.</p>
     <div class="row">
       <button type="button" id="seq-play">Play pattern</button>
@@ -245,10 +264,12 @@
         <option value="1">1 time</option><option value="2">2 times</option><option value="4" selected>4 times</option><option value="8">8 times</option><option value="16">16 times</option>
       </select>
     </div>
-  </section>
+  </div>
+  </details>
 
-  <section aria-labelledby="roll-h">
-    <h2 id="roll-h">Piano roll</h2>
+  <details class="secondary">
+    <summary><h2 id="roll-h">Piano roll</h2></summary>
+    <div class="secondary-body">
     <p class="hint">Write melodies with any note, for tracks that play instruments.</p>
     <label for="roll-track">Track</label>
     <select id="roll-track"></select>
@@ -284,107 +305,24 @@
     <label for="roll-octave">Grid octave</label>
     <select id="roll-octave"></select>
     <ul id="roll-grid" class="roll-grid" aria-labelledby="roll-grid-h"></ul>
-  </section>
+  </div>
+  </details>
 
-  <section aria-labelledby="mix-h">
-    <h2 id="mix-h">Mixer</h2>
+  <details class="secondary">
+    <summary><h2 id="mix-h">Mixer</h2></summary>
+    <div class="secondary-body">
     <div class="field">
       <label for="mix-master">Master volume: <span id="mix-master-val">100</span>%</label>
       <input type="range" id="mix-master" min="0" max="100" step="5" value="100">
     </div>
     <ul id="mix-tracks" class="mix-tracks"></ul>
-  </section>
+  </div>
+  </details>
 
-  <section aria-labelledby="guide-h">
-    <h2 id="guide-h" tabindex="-1">Guide</h2>
-    <p>I made this because I saw Orca, a music thing where every letter is an instrument, and I was like ok but what if typing a text message was a whole song. So now it is. Here's how to drive it.</p>
-
-
-    <h3>Beat studio</h3>
-    <ul>
-      <li>Play starts the beat and the same button stops it. Space does it too, and Escape always stops.</li>
-      <li>Pattern A is drop 1 and pattern B is drop 2. While it plays, pressing the other pattern switches on the next bar, after the switch FX. Auto switch flips between them every 4 or 8 bars by itself.</li>
-      <li>The grid has five tracks: Kick, Clap, Hi-hat, 808 and Lead, 16 steps each. Every step says what it is, like "Kick, step 5, on".</li>
-      <li>Keyboard: arrows move, Enter flips a step, Home and End jump to the first and last step. R on a hat step cycles single hit, roll in 32nds and triplet roll. Plus and minus change an 808 or lead note, S turns an 808 slide on or off.</li>
-      <li>On a phone: New hat steps picks what a hat step gets when you turn it on. The Note editor changes notes, slides and lengths for any step.</li>
-      <li>Key and Scale lock every note, so changing the key moves the whole beat with it.</li>
-      <li>Transition FX: tape stop, stutter, filter sweep, reverse and riser. They hit on the next bar.</li>
-      <li>Read pattern describes the whole pattern in words. Export WAV makes the file, Save in this browser keeps it here, and Download project file gives you a file to open later.</li>
-    </ul>
-
-    <h3>Turn the sound on</h3>
-    <p>Press Turn sound on at the top. You'll hear a little three note chime. If you hear nothing, flip the ring switch on the side of your phone off silent and turn the volume up. Phones are shy about web sounds until you tap something, so that button is the tap.</p>
-
-    <h3>What each key does</h3>
-    <ul>
-      <li>Letters play notes from a scale that basically can't sound bad. I tried. I typed my whole name and it slapped.</li>
-      <li>a is the lowest note and z is the highest.</li>
-      <li>Vowels (a, e, i, o, u) play a soft, long version of the instrument, like a pad. Consonants play the short, plucky version.</li>
-      <li>Numbers are drums: 1 kick, 2 snare, 3 closed hat, 4 open hat, 5 high tom, 6 low tom, 7 kick plus snare, 8 kick plus hat, 9 snare plus open hat, 0 kick plus open hat. Spam 1212 for instant beat.</li>
-      <li>Space is a rest, so you get a little pause.</li>
-      <li>! is a crash, ? is a rising boop, and . is a tiny click.</li>
-      <li>Every new line is its own track, and all the lines play at the same time. Put drums on line one, bass on line two, melody on line three. Congrats, you have a band.</li>
-    </ul>
-
-    <h3>Play it back</h3>
-    <ul>
-      <li>Play it back plays every line together, one character per eighth note.</li>
-      <li>Stop, or the Escape key, shuts it up.</li>
-      <li>Loop is on by default. Each line loops on its own, so a short line repeats under a long one. Turn Loop off to play it once.</li>
-      <li>Tempo goes from 60 to 200 BPM. You can edit the text while it plays and it picks up your changes live.</li>
-    </ul>
-
-    <h3>Instruments</h3>
-    <p>Pick an instrument, then type. The letters remember the instrument they were typed with. Switch instruments mid-typing to stack sounds in one track. There are 17: Chiptune, Dreamy, Bass, Piano, 808 Bass, Pluck, Super Saw, Bell, Organ, Flute, Strings Pad, Steel Drum, Guitar Pluck, Choir Ooh, Wobble Bass, Keys and Reese bass. All made from scratch, no samples. Wobble Bass wobbles in time with your tempo, so it's dubstep ready. Drums and punctuation always sound the same.</p>
-
-    <h3>Effects</h3>
-    <p>The Effects section has seven effects, a bit like the mixer in FL Studio. Each one has a button to turn it on and a slider for how strong it is. They work on live typing, on playback, on the pattern and on the audio file. Effects are for the whole song, not single letters. Pro tip: Bitcrusher plus Reverb plus Filter sweep is instant lo-fi.</p>
-
-    <h3>Demos</h3>
-    <p>Each demo button loads a starter song in a genre, with its own tempo, instruments and effects. It replaces your text, so save first if you made a banger. Then press Play it back. Read the lines to see how it's built, then wreck it and make it yours.</p>
-
-    <h3>Song title, saving and audio</h3>
-    <ul>
-      <li>Type a name in Song title. Your files get that name, so a song called Tab downloads as Tab.wav and Tab.json. No title means Untitled song.</li>
-      <li>Save song downloads a song file (.json) with everything in it: letters, pattern, piano roll notes, mixer, effects and tempo. Open song loads one back.</li>
-      <li>It also saves by itself in this browser as you go, so closing the tab doesn't wipe your song. New song starts fresh (it asks first).</li>
-      <li>Download as audio (or Export WAV, same thing) makes a WAV file of your letters plus the pattern, with your effects and mixer settings, so you can drop it straight into a DAW. Yes, your group chat can now be a sample pack.</li>
-      <li>Play song plays the letters and the pattern together, in time. Stop song stops both.</li>
-    </ul>
-
-    <h3>Step sequencer</h3>
-    <ul>
-      <li>Each track is one sound with 16 steps, four steps per beat. Every step is a button that says its track, its number and on or off, like "Kick, step 5, off". Double tap to flip it.</li>
-      <li>It starts with Kick, Snare, Closed hat, Bass and Lead. Add a track picks any drum or any of the 17 instruments. Each track also has Clear and Remove.</li>
-      <li>With a keyboard, arrow left and right move between steps, up and down jump to the same step on the next track.</li>
-      <li>Play pattern loops it. The tempo slider here is the same tempo as the Play section.</li>
-    </ul>
-
-    <h3>Piano roll</h3>
-    <ul>
-      <li>Pick an instrument track, then add notes with any pitch from C2 to C6, any step, any length.</li>
-      <li>Notes is a list, each note reads like "E4, step 3, length 2". Double tap one to select it, then use Note up, Note down, Octave up, Octave down, Move earlier, Move later, Longer, Shorter, Hear note or Delete note.</li>
-      <li>Grid shows one octave at a time. Every square is a button like "C4, step 3, off". Double tap to add or remove a note.</li>
-      <li>Turning on an instrument track's step in the sequencer adds its default note there, and it shows up in the piano roll too.</li>
-    </ul>
-
-    <h3>Mixer</h3>
-    <p>Every track, plus Letters (your typed lines), gets a volume slider, a Mute button and a Solo button. Solo one or more and only those play. Master volume turns the whole thing up or down, and it all goes into the audio file too.</p>
-
-    <h3>VoiceOver tips</h3>
-    <ul>
-      <li>Nothing talks over VoiceOver while you type. The sound is the feedback.</li>
-      <li>Use whatever typing style you like (standard, touch or direct touch). The sound plays as each character goes in.</li>
-      <li>If VoiceOver's voice makes the notes go quiet, turn Audio Ducking off in the VoiceOver Audio settings.</li>
-      <li>Jump around by headings: Song, Play, Step sequencer, Piano roll, Mixer, Guide, Effects, Demos and Try a phrase are all headings. Each sequencer track is a smaller heading too.</li>
-      <li>Studio changes (a step flipped, a note moved, a file saved) are read out once in a short message. Typing letters stays quiet.</li>
-      <li>The sliders go in steps of 5. Swipe up or down on them to change the value.</li>
-      <li>No sound ever plays until you press or type something.</li>
-    </ul>
-  </section>
-
-  <section aria-labelledby="fx-h">
-    <h2 id="fx-h">Effects</h2>
+  
+  <details class="secondary">
+    <summary><h2 id="fx-h">Effects</h2></summary>
+    <div class="secondary-body">
     <fieldset class="fx">
       <legend>Reverb</legend>
       <p class="hint">Space. Makes everything sound like it's in a big room.</p>
@@ -434,10 +372,12 @@
       <label for="fx-pump-amt">Sidechain pump amount: <span id="fx-pump-val"></span></label>
       <input type="range" id="fx-pump-amt" min="0" max="100" step="5" value="0">
     </fieldset>
-  </section>
+  </div>
+  </details>
 
-  <section aria-labelledby="demo-h">
-    <h2 id="demo-h">Demos</h2>
+  <details class="secondary">
+    <summary><h2 id="demo-h">Demos</h2></summary>
+    <div class="secondary-body">
     <p>Pick a genre to load a starter song.</p>
     <ul class="examples">
       <li><button type="button" class="demo" data-demo="lofi">Lo-fi</button></li>
@@ -455,19 +395,10 @@
       <button type="button" class="play">Play it back</button>
       <button type="button" class="stop">Stop</button>
     </div>
-  </section>
+  </div>
+  </details>
 
-  <section aria-labelledby="ex-h">
-    <h2 id="ex-h">Try a phrase</h2>
-    <ul class="examples">
-      <li><button type="button" class="ex">hello world!</button></li>
-      <li><button type="button" class="ex">carter 2three1y</button></li>
-      <li><button type="button" class="ex">boots and cats 1234</button></li>
-      <li><button type="button" class="ex">la la la. la la la?</button></li>
-      <li><button type="button" class="ex">bonk 1 bonk 2 bonk 3!</button></li>
-    </ul>
-  </section>
-</main>
+  </main>
 <footer>
   <p><a href="https://2three1y.github.io/">Made by Chaotic Carter</a>. <a href="https://tab.bot">Co-written with Tab</a>.</p>
 </footer>

@@ -134,3 +134,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .bs-sub{font-size:.7rem;font-weight:600;opacity:.85}
 @media (min-width:62rem){.studio{width:min(64rem,calc(100vw - 2rem));margin-left:calc(50% - min(32rem,50vw - 1rem));padding:.5rem 1.5rem 1.5rem}}
 @media (min-width:62rem){.bs-transport{grid-template-columns:auto minmax(7rem,10rem) minmax(7rem,10rem) auto;justify-content:start}}
+
+/* Secondary sections (Song, Play, Sequencer, Piano roll, Mixer, Effects, Demos) are collapsed by default */
+details.secondary{border:1px solid var(--line);border-radius:12px;margin:1rem 0;padding:0 1rem}
+details.secondary>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}
+details.secondary>summary::-webkit-details-marker{display:none}
+details.secondary>summary h2{margin:.6rem 0;font-size:1.2rem}
+details.secondary>summary::after{content:"Show";margin-left:auto;font-size:.9rem;color:var(--muted);font-weight:600}
+details.secondary[open]>summary::after{content:"Hide"}
+details.secondary .secondary-body{padding-bottom:1rem}
