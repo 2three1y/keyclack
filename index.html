@@ -191,11 +191,7 @@
   </div>
   </details>
 
- <section id="play-section" aria-labelledby="play-h" class="main-deck">
-    <h2 id="play-h">Your text</h2>
- <section id="play-section" aria-labelledby="play-h" class="main-deck">
-    <h2 id="play-h">Your text</h2>
- <section id="play-section" aria-labelledby="play-h" class="main-deck">
+  <section class="play-section" aria-labelledby="play-h">
     <h2 id="play-h">Your text</h2>
     <label for="text">Your text (each letter plays a sound, each line is a track)</label>
     <textarea id="text" rows="5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
@@ -239,8 +235,7 @@
       <button type="button" id="export">Export WAV</button>
       <p id="export-status" class="status"></p>
     </div>
- </section>
- </section>
+  </section>
 
   <details class="secondary">
     <summary><h2 id="seq-h">Step sequencer</h2></summary>
@@ -405,6 +400,15 @@
 <footer>
   <p><a href="https://2three1y.github.io/">Made by Chaotic Carter</a>. <a href="https://tab.bot">Co-written with Tab</a>.</p>
 </footer>
+<script>
+document.addEventListener("keydown",function(e){
+  if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey) return;
+  var t=e.target, tag=t&&t.tagName;
+  if(t&&(t.isContentEditable||tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")) return;
+  var ta=document.getElementById("text"); if(!ta) return;
+  e.preventDefault(); ta.focus();
+});
+</script>
 <script src="app.js"></script>
 <script src="studio.js"></script>
 <script src="beat.js"></script>
