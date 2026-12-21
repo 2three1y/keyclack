@@ -223,9 +223,31 @@ function blip(c,o,t){ var x=c.createOscillator(), g=c.createGain(); x.type="squa
   x.frequency.setValueAtTime(400,t); x.frequency.exponentialRampToValueAtTime(1600,t+0.18);
   x.connect(g); g.connect(o); env(g,t,0.005,0.1,0.2); x.start(t); x.stop(t+0.25); }
 function click(c,o,t){ noise(c,o,t,0.015,"bandpass",3000,0.4); }
+/* Punctuation grammar. "." full stop, "," rest, "!" scream, "?" glitch roll, "-" glide, ":" and ";" build-up. */
+function drop(c,o,t){ var x=c.createOscillator(), g=c.createGain(); x.type="sine";
+  x.frequency.setValueAtTime(130,t); x.frequency.exponentialRampToValueAtTime(28,t+0.5);
+  x.connect(g); g.connect(o); env(g,t,0.003,0.9,0.55); x.start(t); x.stop(t+0.6); }
+function scream(c,o,t){ var sh=c.createWaveShaper(), n=1024, cv=new Float32Array(n);
+  for(var i=0;i<n;i++){ var x=i/(n-1)*2-1; cv[i]=Math.tanh(7*x)/Math.tanh(7); }
+  sh.curve=cv; var g=c.createGain(); sh.connect(g); g.connect(o);
+  [0,7].forEach(function(d){ var x=c.createOscillator(); x.type="sawtooth";
+    x.frequency.setValueAtTime(220,t); x.frequency.exponentialRampToValueAtTime(1900,t+0.35);
+    x.detune.value=d; x.connect(sh); x.start(t); x.stop(t+0.45); });
+  env(g,t,0.01,0.45,0.4); noise(c,o,t,0.3,"highpass",3000,0.3); }
+function glitchRoll(c,o,t){ var x=c.createOscillator(), g=c.createGain(), l=c.createOscillator(), lg=c.createGain();
+  x.type="square"; x.frequency.setValueAtTime(900,t); x.frequency.exponentialRampToValueAtTime(260,t+0.22);
+  l.frequency.value=38; lg.gain.value=0.5; l.connect(lg); lg.connect(g.gain);
+  x.connect(g); g.connect(o); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.14,t+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.3); x.start(t); x.stop(t+0.32); l.start(t); l.stop(t+0.32); }
+function glide(c,o,t,f0,f1,dur){ var x=c.createOscillator(), g=c.createGain(); x.type="sawtooth";
+  x.frequency.setValueAtTime(f0,t); x.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  var lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2400;
+  x.connect(lp); lp.connect(g); g.connect(o); env(g,t,0.01,0.16,dur); x.start(t); x.stop(t+dur+0.05); }
+function buildUp(c,o,t,dur){ var n=6; for(var k=0;k<n;k++){ var f=(k+1)/n;
+  noise(c,o,t+dur*k/n,0.03,"highpass",5000+f*4000,0.1+0.25*f); } }
 
 // Plays one character on context c into node out. Returns true if it made a sound.
-function sound(c,out,ch,kind,t){
+function sound(c,out,ch,kind,t,prev,next){
   var low=ch.toLowerCase();
   if(low>="a"&&low<="z"){
     var W=voice(c,out,INSTRUMENTS[kind]?kind:"chiptune",letterFreq(low),t,"aeiou".indexOf(low)>=0);
@@ -233,15 +255,20 @@ function sound(c,out,ch,kind,t){
     return true;
   }
   if(low>="0"&&low<="9"){ DRUMS[low](c,out,t); return true; }
-  if(low==="!"){ crash(c,out,t); return true; }
-  if(low==="?"){ blip(c,out,t); return true; }
-  if(low==="."){ click(c,out,t); return true; }
+  if(low==="!"){ scream(c,out,t); return true; }
+  if(low==="?"){ glitchRoll(c,out,t); return true; }
+  if(low==="."){ return false; } // rest: silent hard stop
+  if(low==="$"){ drop(c,out,t); return true; }
+  if(low===","){ return false; }
+  if(low==="-"){ var a=prev&&/[a-z]/i.test(prev)?letterFreq(prev.toLowerCase()):220, b2=next&&/[a-z]/i.test(next)?letterFreq(next.toLowerCase()):a;
+    glide(c,out,t,a,b2,0.35); return true; }
+  if(low===":"||low===";"){ buildUp(c,out,t,0.25); return true; }
   return false;
 }
-function playChar(ch,kind,t){
+function playChar(ch,kind,t,prev,next){
   if(!ctx) return false;
   t=t||ctx.currentTime;
-  var ok=sound(ctx,lettersBus||inBus,ch,kind||inst.value,t);
+  var ok=sound(ctx,lettersBus||inBus,ch,kind||inst.value,t,prev,next);
   if(ok&&KICKS.indexOf(ch)>=0&&fx) pump(fx,fxState,t);
   return ok;
 }
@@ -424,7 +451,7 @@ function schedule(){
     T.forEach(function(t){
       var L=t.s.length; if(!L){ cols.push(-1); return; }
       var col=looping()?step%L:step; if(col>=L){ cols.push(-1); return; }
-      playChar(t.s.charAt(col),insts[t.start+col]||inst.value,nextTime); cols.push(col);
+      playChar(t.s.charAt(col),insts[t.start+col]||inst.value,nextTime,t.s.charAt(col-1),t.s.charAt(col+1)); cols.push(col);
     });
     if(step%2===0) pump(fx,fxState,nextTime);
     (function(cols,when){ visTimers.push(setTimeout(function(){ if(playing) highlight(cols); },Math.max(0,(when-ctx.currentTime)*1000))); })(cols,nextTime);
