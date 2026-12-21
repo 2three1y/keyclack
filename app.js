@@ -414,6 +414,25 @@ function liveSound(chars){
   if(running()) go();
   else if(ctx.resume){ try{ var pr=ctx.resume(); var t0=Date.now(); if(pr&&pr.then) pr.then(function(){ if(Date.now()-t0<400) go(); updateSoundStatus(); },function(){}); }catch(e){} }
 }
+/* Space in the text field plays back the word you just finished typing, in sequence. */
+text.addEventListener("keydown",function(e){
+  if(e.key!==" "||e.ctrlKey||e.metaKey||e.altKey) return;
+  var v=text.value, end=text.selectionStart;
+  if(end==null) end=v.length;
+  var start=end; while(start>0 && !/\s/.test(v.charAt(start-1))) start--;
+  var word=v.slice(start,end);
+  if(!word.length) return;
+  unlock();
+  var go=function(){
+    var t=ctx.currentTime;
+    for(var i=0;i<word.length;i++){
+      var ch=word.charAt(i);
+      playChar(ch,insts[start+i]||inst.value,t+i*stepDur()/2,word.charAt(i-1),word.charAt(i+1));
+    }
+  };
+  if(running()) go();
+  else if(ctx&&ctx.resume){ try{ var pr=ctx.resume(); if(pr&&pr.then) pr.then(function(){ go(); updateSoundStatus(); },function(){}); }catch(e){} }
+});
 
 /* ---------- Preview (visual only) ---------- */
 var lit=[];
